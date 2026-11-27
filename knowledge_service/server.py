@@ -189,9 +189,14 @@ def _tool_definitions() -> list[types.Tool]:
                 "upsert_entity, retire_entity, delete_entity, upsert_triple, delete_triple). "
                 "Use ONLY for durable entities, aliases, cross-entity relations, tool surfaces, "
                 "schedules, expiries, and major retirements — keep preferences/episodes/transient "
-                "states in personal memory. Always call knowledge_resolve first to avoid "
-                "duplicates. Enforces closed types/predicates, unique aliases, summary<=160 chars, "
-                "props<=6 keys, single active role holder, and zero secrets."
+                "states in personal memory. Entity gate: promote only user-addressable items, "
+                "multi-component dependency hubs, agent tool surfaces, or tracked schedules/"
+                "expiries/retired landmarks (never single-parent sidecars, embedded libs, or "
+                "temp previews). Drop commit/image hashes, rollback paths, minor security "
+                "patches, low-level audio/UI tuning, and all secrets. Always call "
+                "knowledge_resolve first, replace changed roles in-place, and use retire_entity "
+                "for major retirements. Enforces closed types/predicates, unique aliases, "
+                "summary<=160 chars, props<=6 keys, single active role holder, and zero secrets."
             ),
             inputSchema={
                 "type": "object",
