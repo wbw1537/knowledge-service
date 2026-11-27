@@ -1,0 +1,81 @@
+domain: homelab
+schema_version: "0.2"
+compiled_at: "2026-01-01"
+source_of_truth: "example-homelab-repo"
+
+entities:
+  - id: host:app_node
+    type: host
+    name: app-node
+    aliases: ["app-node", "app-node.lan", "main-server"]
+    status: active
+    summary: "Primary application server running reverse proxy, media apps, and assistant services."
+    props:
+      ip: "192.0.2.10"
+      role: "application_edge"
+
+  - id: host:nas_node
+    type: host
+    name: nas-node
+    aliases: ["nas-node", "NAS", "storage-server"]
+    status: active
+    summary: "Network attached storage host serving shared media and backup storage."
+    props:
+      ip: "192.0.2.20"
+      role: "storage"
+
+  - id: host:legacy_vm
+    type: host
+    name: legacy-vm
+    aliases: ["legacy-vm", "old-server"]
+    status: retired
+    summary: "Retired application VM decommissioned after migration to app-node."
+    props:
+      retired_date: "2025-12-01"
+      rollback_available: false
+
+  - id: storage:nas_media
+    type: storage
+    name: NAS Shared Storage
+    aliases: ["nas-share", "/mnt/nas"]
+    status: active
+    summary: "SMB share mounted at /mnt/nas with sentinel verification."
+    props:
+      protocol: "smb"
+
+  - id: svc:music_server
+    type: service
+    name: Music Server
+    aliases: ["music", "music-server"]
+    status: active
+    summary: "Self-hosted music streaming service reading from NAS Shared Storage."
+    props:
+      port: 4533
+      exposure: "public"
+
+  - id: route:music_example_com
+    type: domain_route
+    name: music.example.com
+    aliases: ["music.example.com"]
+    status: active
+    summary: "Public HTTPS route forwarding to Music Server."
+    props:
+      cloudflare_proxied: false
+
+  - id: cred:ops_mcp_token
+    type: credential_lifecycle
+    name: Ops MCP Read Token
+    aliases: ["ops-mcp-token"]
+    status: active
+    summary: "90-day read-only operations MCP token."
+    props:
+      expires_at: "2026-04-01"
+      expiry_precision: "exact"
+
+triples:
+  - { s: storage:nas_media, p: runs_on, o: host:nas_node, qualifiers: {}, status: active, source: "OPERATIONS.md" }
+  - { s: svc:music_server, p: runs_on, o: host:app_node, qualifiers: { port: 4533 }, status: active, source: "OPERATIONS.md" }
+  - { s: svc:music_server, p: depends_on, o: storage:nas_media, qualifiers: { mode: read_only }, status: active, source: "OPERATIONS.md" }
+  - { s: route:music_example_com, p: routes_to, o: svc:music_server, qualifiers: {}, status: active, source: "OPERATIONS.md" }
+  - { s: svc:music_server, p: has_expiry, o: cred:ops_mcp_token, qualifiers: { expires_at: "2026-04-01" }, status: active, source: "OPERATIONS.md" }
+  - { s: host:legacy_vm, p: replaced_by, o: host:app_node, qualifiers: { retired_date: "2025-12-01" }, status: retired, source: "OPERATIONS.md" }
