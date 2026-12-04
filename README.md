@@ -1,5 +1,7 @@
 # Knowledge Service
 
+Personal Agent connects to this service over MCP. Check the Agent's MCP configuration and callers when changing the graph schema or tool contracts. See the [Personal Agent system architecture](https://github.com/wbw1537/personal-agent/blob/codex/homeview-agent/ARCHITECTURE.md) for dependency and contract ownership.
+
 A lightweight, self-hosted, multi-domain semantic knowledge graph **MCP server** (Streamable HTTP & stdio) built for personal agents.
 
 It stores a structured **world model** (entities, aliases, typed relationships, schedules, expiries, and retired landmarks) in a single SQLite database with FTS5 search, strict server-side granularity & security guards, and an append-only `mutations.jsonl` audit log supporting deterministic rollback.
